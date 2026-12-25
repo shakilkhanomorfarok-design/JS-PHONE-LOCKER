@@ -1,0 +1,46 @@
+name: Build JS Phone Locker APKs
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'JS_PHONE_LOCKER_Project.zip'
+      - '.github/workflows/build-apk.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract project
+        run: unzip -o JS_PHONE_LOCKER_Project.zip
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build Admin APK
+        run: gradle -p js_phone_locker/android/JSPL_Admin assembleDebug
+
+      - name: Build Retailer APK
+        run: gradle -p js_phone_locker/android/JSPL_Retailer assembleDebug
+
+      - name: Build Customer APK
+        run: gradle -p js_phone_locker/android/JSPL_Customer assembleDebug
+
+      - name: Upload APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: JS-PHONE-LOCKER-APKs
+          path: |
+            js_phone_locker/android/*/app/build/outputs/apk/debug/*.apk
